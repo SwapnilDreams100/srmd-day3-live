@@ -36,6 +36,10 @@ On a poll slide the presenter clicks **Open voting**, then **Reveal results** wh
 
 Votes live in memory: restarting the server clears them, which is fine for one live session.
 
+## Take-home: Meeting Follow-up Tracker
+
+A self-contained take-home in [`public/followup-tracker/`](public/followup-tracker/) (see its README). Once deployed it is served at `/followup-tracker/index.html` (the tracker) and `/followup-tracker/lab.html` (the participant guide). It is separate from the live deck.
+
 ## Updating the slides
 
 The deck is exported from `Day3A_Deep_Research.pptx` into `public/deck.json` and `public/media/`.

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow-up Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=DM+Mono:wght@400;500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a2620;--ink2:#4f483d;--ink3:#7c7262;--paper:#fdfaf4;--paper2:#f8f2e8;--paper3:#f0e7d8;--border:#e3d9c8;--saf:#b9571a;--safd:#fbeee3;--teal:#1a6458;--teald:#e3f3ef;--maroon:#7a1c2e;--maroond:#f8e9ed;--gold:#8a6800;--goldd:#f8f2d9;--wa:#1f8a4c;--mono:'DM Mono',ui-monospace,monospace;--serif:'Cormorant Garamond',Georgia,serif;--sans:'Figtree',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans)}
+h1,h2,h3,p{margin:0}a{color:var(--teal)}
+button,input,textarea,select{font:inherit;color:inherit}
+.top{background:linear-gradient(180deg,#fbf3e6,#fdfaf4);border-bottom:2px solid var(--saf);padding:20px 16px 16px}
+.wrap{max-width:900px;margin:0 auto}
+.eyebrow{font:500 11px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--saf)}
+h1{font:500 clamp(30px,5vw,44px)/1.05 var(--serif);margin:2px 0 4px}h1 em{color:var(--saf)}
+.today{color:var(--ink2)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.stat{border-radius:10px;padding:8px 12px;border:1px solid var(--border);background:#fffdf8;cursor:pointer;text-align:left}
+.stat b{display:block;font:600 24px/1.1 var(--sans)}.stat span{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.stat.s-over b{color:var(--maroon)}.stat.s-today b{color:var(--saf)}.stat.s-up b{color:var(--teal)}.stat.s-done b{color:var(--ink3)}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+main{padding:16px 16px 60px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:8px;border:1.5px solid var(--teal);background:var(--teal);color:#fff;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.ghost{background:#fff;color:var(--teal)}
+.btn.sm{min-height:30px;padding:0 10px;font-size:13px}
+.btn.plain{background:none;border-color:transparent;color:var(--ink3)}
+.btn:disabled{opacity:.5;cursor:default}
+h2{font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;margin:22px 0 8px;display:flex;align-items:center;gap:8px}
+h2 .n{font:600 11px var(--mono);padding:1px 8px;border-radius:99px;color:#fff}
+.g-over h2{color:var(--maroon)}.g-over .n{background:var(--maroon)}
+.g-today h2{color:var(--saf)}.g-today .n{background:var(--saf)}
+.g-up h2{color:var(--teal)}.g-up .n{background:var(--teal)}
+.g-done h2{color:var(--ink3)}.g-done .n{background:var(--ink3)}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:#fffdf8;border:1px solid var(--border);border-left:4px solid var(--border);border-radius:0 10px 10px 0;padding:10px 12px;margin:6px 0}
+.g-over .item{border-left-color:var(--maroon)}.g-today .item{border-left-color:var(--saf)}.g-up .item{border-left-color:var(--teal)}
+.g-done .item{opacity:.65}.g-done .task{text-decoration:line-through}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--sans);color:#fff;background:var(--ink3)}
+.task{font-weight:600}
+.meta{font-size:13px;color:var(--ink2);display:flex;gap:4px 12px;flex-wrap:wrap}
+.meta .due{font-weight:600}.g-over .due{color:var(--maroon)}.g-today .due{color:var(--saf)}
+.meta .sent{color:var(--wa)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:620px){.item{grid-template-columns:auto 1fr}.acts{grid-column:1/-1;justify-content:flex-start}}
+.empty{border:2px dashed var(--border);border-radius:12px;padding:14px;text-align:center;color:var(--ink3);font-size:14px}
+.panel{background:#fffdf8;border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:10px 0}
+.panel h3{font:600 17px var(--sans);margin-bottom:4px}
+.small{font-size:13.5px;color:var(--ink2)}
+textarea,input,select{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;background:#fff}
+textarea{min-height:120px;resize:vertical;font:13px/1.5 var(--mono)}
+label{font:600 12px var(--mono);letter-spacing:.04em;color:var(--ink2);display:block;margin:8px 0 3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 10px}
+.pb{border:1px solid var(--border);border-radius:10px;background:#fff;margin:8px 0;overflow:hidden}
+.pb header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:var(--paper2);border-bottom:1px solid var(--border)}
+.pb header span{font:600 12px var(--mono);color:var(--ink2)}
+.pb pre{margin:0;padding:10px 12px;white-space:pre-wrap;font:12.5px/1.55 var(--mono);max-height:240px;overflow:auto}
+.note{background:var(--goldd);border-radius:10px;padding:10px 14px;margin:12px 0;font-size:13.5px}
+.msg{font:500 13px var(--sans);color:var(--teal);margin-left:6px}
+dialog{border:none;border-radius:14px;padding:0;max-width:520px;width:calc(100% - 24px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(42,38,32,.45)}
+dialog .in{padding:16px 18px}
+dialog textarea{min-height:190px;font:14px/1.5 var(--sans)}
+.chk{display:flex;gap:8px;align-items:center;font:500 14px var(--sans);letter-spacing:0;color:var(--ink);margin:8px 0}.chk input{width:auto}
+details>summary{cursor:pointer;font-weight:600}
+footer{color:var(--ink3);font-size:12.5px;margin-top:30px;border-top:1px solid var(--border);padding-top:10px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+<div class="eyebrow">Lab 6 · Meeting follow-ups</div>
+<h1>Follow-up <em>Tracker</em></h1>
+<p class="today" id="today"></p>
+<div class="stats">
+<button class="stat s-over" data-go="g-over"><b id="c-over">0</b><span>Overdue</span></button>
+<button class="stat s-today" data-go="g-today"><b id="c-today">0</b><span>Due today</span></button>
+<button class="stat s-up" data-go="g-up"><b id="c-up">0</b><span>Upcoming</span></button>
+<button class="stat s-done" data-go="g-done"><b id="c-done">0</b><span>Done</span></button>
+</div>
+</div></div>
+
+<main><div class="wrap">
+<div class="bar">
+<button class="btn" id="openImport">+ Add from meeting notes</button>
+<button class="btn ghost" id="openAdd">+ Add one item</button>
+<span style="flex:1"></span>
+<button class="btn plain sm" id="openSettings">Settings</button>
+</div>
+
+<div class="panel" id="importPanel" hidden>
+<h3>Add follow-ups from meeting notes</h3>
+<p class="small">1. Copy this prompt into Gemini or Claude, and paste your meeting notes at the end. 2. Paste the table it gives you below.</p>
+<div class="pb"><header><span>Extraction prompt (today's date is filled in)</span><button class="btn sm" id="copyPrompt">Copy</button></header><pre id="prompt"></pre></div>
+<p class="small">No notes handy? Use the <a href="sample-meeting-notes.txt" target="_blank" rel="noopener">sample meeting notes</a> (mock data).</p>
+<label for="paste">Paste the AI's table here</label>
+<textarea id="paste" placeholder="Owner | Task | Due date | Meeting&#10;Rahul Mehta | Confirm the food drive date | 2026-12-10 | Monthly Seva Call"></textarea>
+<div class="bar"><button class="btn" id="doImport">Add to tracker</button><button class="btn plain sm" id="closeImport">Cancel</button><span class="msg" id="importMsg"></span></div>
+</div>
+
+<div class="panel" id="addPanel" hidden>
+<h3>Add one follow-up</h3>
+<div class="grid">
+<div><label for="fOwner">Owner</label><input id="fOwner" placeholder="Priya Patel"></div>
+<div><label for="fDue">Due date</label><input id="fDue" type="date"></div>
+<div><label for="fMeeting">Meeting</label><input id="fMeeting" placeholder="Monthly Seva Call"></div>
+</div>
+<label for="fTask">Task</label><input id="fTask" placeholder="Share final donation totals">
+<div class="bar"><button class="btn" id="doAdd">Add</button><button class="btn plain sm" id="closeAdd">Cancel</button></div>
+</div>
+
+<div class="panel" id="settingsPanel" hidden>
+<h3>Settings</h3>
+<div class="grid">
+<div><label for="sName">Your name (sign-off)</label><input id="sName" placeholder="Amit"></div>
+<div><label for="sGreet">Greeting</label><input id="sGreet" placeholder="Hi"></div>
+</div>
+<div class="bar" style="margin-top:12px">
+<button class="btn ghost sm" id="exportCsv">Download as CSV</button>
+<button class="btn ghost sm" id="resetSample">Reset to sample data</button>
+<button class="btn ghost sm" id="clearAll">Clear everything</button>
+<button class="btn plain sm" id="closeSettings">Close</button>
+<span class="msg" id="setMsg"></span>
+</div>
+</div>
+
+<div class="note"><b>Privacy:</b> everything stays in this browser on this device. Nothing is uploaded. The tracker only writes the reminder: you copy it and send it yourself, in whatever app you use. Use mock names for practice.</div>
+
+<section class="g-over" id="g-over"><h2>Overdue <span class="n"></span></h2><div class="list"></div></section>
+<section class="g-today" id="g-today"><h2>Due today <span class="n"></span></h2><div class="list"></div></section>
+<section class="g-up" id="g-up"><h2>Upcoming <span class="n"></span></h2><div class="list"></div></section>
+<section class="g-done" id="g-done"><h2>Done <span class="n"></span></h2><div class="list"></div></section>
+
+<footer>A training tool from the Seva AI lab. Sample data is fictional.</footer>
+</div></main>
+
+<dialog id="dlg"><div class="in">
+<h3 id="dlgTitle" style="font:600 18px var(--sans)">Reminder</h3>
+<p class="small" id="dlgTo"></p>
+<label class="chk" id="bundleRow"><input type="checkbox" id="bundle"> <span id="bundleTxt"></span></label>
+<label for="dlgMsg">Message (you can edit it)</label>
+<textarea id="dlgMsg"></textarea>
+<div class="bar" style="margin-top:10px">
+<button class="btn" id="dlgCopy">Copy message</button>
+<span style="flex:1"></span>
+<button class="btn plain" id="dlgClose">Close</button>
+</div>
+<p class="small" id="dlgHint"></p>
+</div></dialog>
+
+<script>
+(function(){
+var KEY='followup-tracker-v1',SKEY='followup-tracker-settings';
+function pad(n){return (n<10?'0':'')+n}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)}
+var TODAY=iso(new Date());
+function diff(a){if(!a)return null;var p=a.split('-'),q=TODAY.split('-');return Math.round((Date.UTC(+p[0],p[1]-1,+p[2])-Date.UTC(+q[0],q[1]-1,+q[2]))/864e5)}
+function nice(a){if(!a)return'';var p=a.split('-');return new Date(+p[0],p[1]-1,+p[2]).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+function sample(){var m='Seva Planning Huddle';return[
+ {owner:'Anjali Shah',task:'Send the volunteer list for the blood drive',due:addDays(-3),meeting:m},
+ {owner:'Rohan Trivedi',task:'Get two quotes for the food drive van',due:addDays(-1),meeting:m},
+ {owner:'Anjali Shah',task:'Confirm the school gym booking',due:addDays(0),meeting:m},
+ {owner:'Meera Kapoor',task:'Share the seva hours sheet for November',due:addDays(0),meeting:m},
+ {owner:'Kunal Desai',task:'Draft the thank-you note for donors',due:addDays(4),meeting:m},
+ {owner:'Meera Kapoor',task:'Order T-shirts for the youth team',due:addDays(9),meeting:m},
+ {owner:'Rohan Trivedi',task:'Book the community hall for January',due:addDays(-6),meeting:m,done:true}
+].map(function(x){x.id=uid();x.done=!!x.done;x.reminded=null;return x})}
+
+var items,settings;
+try{items=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(items))items=sample();
+try{settings=JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){settings={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function saveSettings(){try{localStorage.setItem(SKEY,JSON.stringify(settings))}catch(e){}}
+save();
+
+var $=function(id){return document.getElementById(id)};
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function initials(n){return (n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0].toUpperCase()}).join('')}
+var COLORS=['#1a6458','#b9571a','#7a1c2e','#8a6800','#3d5a99','#6a4c93','#2f7d6d'];
+function color(n){var h=0;for(var i=0;i<(n||'').length;i++)h=(h*31+n.charCodeAt(i))>>>0;return COLORS[h%COLORS.length]}
+function group(it){if(it.done)return'g-done';var d=diff(it.due);if(d===null)return'g-up';return d<0?'g-over':d===0?'g-today':'g-up'}
+function dueLabel(it){var d=diff(it.due);if(d===null)return'No due date';if(it.done)return'Was due '+nice(it.due);
+ if(d<0)return(-d)+(d===-1?' day':' days')+' overdue ('+nice(it.due)+')';if(d===0)return'Due today';if(d===1)return'Due tomorrow';return'Due in '+d+' days ('+nice(it.due)+')'}
+
+function render(){
+ $('today').textContent='Today is '+new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ var G={'g-over':[],'g-today':[],'g-up':[],'g-done':[]};
+ items.forEach(function(it){G[group(it)].push(it)});
+ Object.keys(G).forEach(function(k){
+  G[k].sort(function(a,b){return k==='g-done'?(b.due||'').localeCompare(a.due||''):(a.due||'9999').localeCompare(b.due||'9999')});
+  var sec=$(k),list=sec.querySelector('.list');list.textContent='';sec.querySelector('.n').textContent=G[k].length;
+  $('c-'+k.slice(2)).textContent=G[k].length;
+  if(!G[k].length){list.appendChild(el('div','empty',k==='g-over'?'Nothing overdue. Nice work!':k==='g-today'?'Nothing due today.':k==='g-up'?'No upcoming follow-ups.':'Nothing marked done yet.'));return}
+  G[k].forEach(function(it){
+   var row=el('div','item'),av=el('div','av',initials(it.owner));av.style.background=color(it.owner);row.appendChild(av);
+   var mid=el('div');mid.appendChild(el('div','task',it.task));var meta=el('div','meta');
+   meta.appendChild(el('span','',it.owner));meta.appendChild(el('span','due',dueLabel(it)));
+   if(it.meeting)meta.appendChild(el('span','',it.meeting));
+   if(it.reminded)meta.appendChild(el('span','sent','Reminded '+nice(it.reminded)));
+   mid.appendChild(meta);row.appendChild(mid);
+   var acts=el('div','acts');
+   if(!it.done){var r=el('button','btn sm','Write reminder');r.onclick=function(){remind(it)};acts.appendChild(r)}
+   var d=el('button','btn ghost sm',it.done?'Undo':'Mark done');d.onclick=function(){it.done=!it.done;save();render()};acts.appendChild(d);
+   var x=el('button','btn plain sm','✕');x.title='Delete';x.setAttribute('aria-label','Delete '+it.task);x.onclick=function(){items=items.filter(function(y){return y!==it});save();render()};acts.appendChild(x);
+   row.appendChild(acts);list.appendChild(row)})
+ })
+}
+
+// ---------- reminder ----------
+var cur=null;
+function lc(t){t=(t||'').trim().replace(/[.]+$/,'');return /^[A-Z][a-z]/.test(t)?t[0].toLowerCase()+t.slice(1):t}
+function buildMsg(it,bundle){
+ var first=(it.owner||'').split(/\s+/)[0]||'there',greet=(settings.greet||'Hi').trim(),me=(settings.name||'').trim();
+ var list=bundle?openFor(it.owner):[it];
+ var s=greet+' '+first+',\n\nGentle reminder, could you please '+(list.length===1?lc(list[0].task)+'?':'take care of these?\n'+list.map(function(x){return'• '+(x.task||'').trim().replace(/[.]+$/,'')}).join('\n'));
+ s+='\n\nThanks and regards'+(me?',\n'+me:'');return s}
+function openFor(owner){return items.filter(function(x){return!x.done&&x.owner===owner}).sort(function(a,b){return(a.due||'9').localeCompare(b.due||'9')})}
+function remind(it){cur=it;var others=openFor(it.owner).length;
+ $('dlgTitle').textContent='Remind '+it.owner;$('dlgTo').textContent='Edit the message if you like, then copy it and send it yourself.';
+ $('bundleRow').hidden=others<2;$('bundle').checked=others>1;$('bundleTxt').textContent='Include all '+others+' open items for '+it.owner.split(/\s+/)[0];
+ $('dlgMsg').value=buildMsg(it,others>1);$('dlgHint').textContent='';$('dlg').showModal()}
+function markSent(){var list=$('bundle').checked?openFor(cur.owner):[cur];list.forEach(function(x){x.reminded=TODAY});save();render()}
+$('bundle').onchange=function(){$('dlgMsg').value=buildMsg(cur,this.checked)};
+$('dlgCopy').onclick=function(){var b=this,t=$('dlgMsg');var ok=function(){b.textContent='Copied';markSent();setTimeout(function(){b.textContent='Copy message'},1400)};
+ try{navigator.clipboard.writeText(t.value).then(ok,function(){t.select();b.textContent='Press Ctrl/Cmd+C'})}catch(e){t.select();b.textContent='Press Ctrl/Cmd+C'}};
+$('dlgClose').onclick=function(){$('dlg').close()};
+
+// ---------- prompt + import ----------
+var PROMPT='Read the meeting notes below and list every action item as a table with exactly these columns:\nOwner | Task | Due date | Meeting\n\nRules:\n- Today\'s date is '+TODAY+'. Turn every deadline into a date in YYYY-MM-DD format, counting from the meeting date in the notes.\n- Owner: the full name of the one person responsible.\n- Task: short, starting with a verb.\n- Meeting: a short name for the meeting.\n- Do not invent tasks or people that are not in the notes.\n- Output only the table, with no other text.\n\nMEETING NOTES:\n[PASTE YOUR MEETING NOTES HERE]';
+$('prompt').textContent=PROMPT;
+$('copyPrompt').onclick=function(){var b=this;try{navigator.clipboard.writeText(PROMPT).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400)})}catch(e){}};
+
+function toIso(s){s=(s||'').trim().replace(/\*/g,'');if(!s)return'';var m=s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
+ if(/^today$/i.test(s))return TODAY;var d=new Date(s);if(!isNaN(d)&&/\d/.test(s)){if(!/\d{4}/.test(s))d.setFullYear(new Date().getFullYear());return iso(d)}return''}
+function splitRow(l){var c;if(l.indexOf('\t')>-1)c=l.split('\t');else if(l.indexOf('|')>-1)c=l.replace(/^\s*\|/,'').replace(/\|\s*$/,'').split('|');else c=l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/);
+ return c.map(function(x){return x.trim().replace(/^"|"$/g,'').replace(/\*\*/g,'')})}
+function parse(text){
+ var lines=text.split(/\r?\n/).map(function(l){return l.trim()}).filter(function(l){return l&&!/^\|?\s*:?-{2,}/.test(l)&&!/^```/.test(l)});
+ var idx={owner:0,task:1,due:2,meeting:3},out=[],head=false;
+ lines.forEach(function(l){var c=splitRow(l);if(c.length<2)return;var low=c.map(function(x){return x.toLowerCase()});
+  if(!head&&low.some(function(x){return/^(owner|who|assignee|name)/.test(x)})&&low.some(function(x){return/task|action/.test(x)})){
+   head=true;idx={owner:-1,task:-1,due:-1,meeting:-1};
+   low.forEach(function(x,i){if(/^(owner|who|assignee|name)/.test(x))idx.owner=i;else if(/task|action/.test(x))idx.task=i;else if(/due|date|deadline/.test(x))idx.due=i;else if(/meeting/.test(x))idx.meeting=i});return}
+  var g=function(k){return idx[k]>-1?(c[idx[k]]||''):''};
+  if(!g('owner')||!g('task'))return;
+  out.push({id:uid(),owner:g('owner'),task:g('task'),due:toIso(g('due')),meeting:g('meeting'),done:false,reminded:null})});
+ return out}
+$('doImport').onclick=function(){var got=parse($('paste').value);if(!got.length){$('importMsg').textContent='No rows found. Paste the table with Owner and Task columns.';return}
+ items=items.concat(got);save();render();$('paste').value='';$('importMsg').textContent='Added '+got.length+' follow-up'+(got.length>1?'s':'')+'.';
+ var nd=got.filter(function(x){return!x.due}).length;if(nd)$('importMsg').textContent+=' '+nd+' had no date I could read, so they are under Upcoming.'};
+
+// ---------- panels ----------
+function toggle(id,show){['importPanel','addPanel','settingsPanel'].forEach(function(p){$(p).hidden=p===id?!show:true})}
+$('openImport').onclick=function(){toggle('importPanel',$('importPanel').hidden);$('importMsg').textContent=''};
+$('closeImport').onclick=function(){toggle('importPanel',false)};
+$('openAdd').onclick=function(){toggle('addPanel',$('addPanel').hidden);$('fDue').value=TODAY};
+$('closeAdd').onclick=function(){toggle('addPanel',false)};
+$('doAdd').onclick=function(){var o=$('fOwner').value.trim(),t=$('fTask').value.trim();if(!o||!t){(o?$('fTask'):$('fOwner')).focus();return}
+ items.push({id:uid(),owner:o,task:t,due:$('fDue').value,meeting:$('fMeeting').value.trim(),done:false,reminded:null});save();render();
+ ['fOwner','fTask'].forEach(function(i){$(i).value=''});$('fOwner').focus()};
+$('openSettings').onclick=function(){toggle('settingsPanel',$('settingsPanel').hidden);$('sName').value=settings.name||'';$('sGreet').value=settings.greet||'';$('setMsg').textContent=''};
+$('closeSettings').onclick=function(){toggle('settingsPanel',false)};
+$('sName').oninput=function(){settings.name=this.value;saveSettings()};
+$('sGreet').oninput=function(){settings.greet=this.value;saveSettings()};
+var armed=null;function confirm2(btn,label,fn){if(armed===btn){armed=null;btn.textContent=label;fn();return}armed=btn;btn.textContent='Click again to confirm';setTimeout(function(){if(armed===btn){armed=null;btn.textContent=label}},3000)}
+$('resetSample').onclick=function(){confirm2(this,'Reset to sample data',function(){items=sample();save();render();$('setMsg').textContent='Sample data restored.'})};
+$('clearAll').onclick=function(){confirm2(this,'Clear everything',function(){items=[];save();render();$('setMsg').textContent='All follow-ups cleared.'})};
+$('exportCsv').onclick=function(){var q=function(v){v=String(v==null?'':v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ var rows=[['Owner','Task','Due date','Meeting','Done','Last reminded']].concat(items.map(function(i){return[i.owner,i.task,i.due,i.meeting,i.done?'Yes':'No',i.reminded||'']}));
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(function(r){return r.map(q).join(',')}).join('\n')],{type:'text/csv'}));a.download='follow-ups-'+TODAY+'.csv';document.body.appendChild(a);a.click();a.remove()};
+[].forEach.call(document.querySelectorAll('[data-go]'),function(b){b.onclick=function(){$(b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'})}});
+
+render();
+})();
+</script>
+</body>
+</html>
