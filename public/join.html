@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 3 · Join live</title>
+<link rel="stylesheet" href="app.css"><link rel="icon" href="data:,">
+<style>
+body{background:var(--cream);min-height:100vh}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:2}
+header b{font:600 17px Georgia,serif;margin-right:auto}
+main{max-width:860px;margin:0 auto;padding:14px}
+.slidebox{aspect-ratio:16/9;border-radius:12px}
+.cap{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:6px 2px 14px}
+.empty{color:var(--mut);text-align:center;padding:18px;border:2px dashed var(--line);border-radius:14px;background:#fff}
+textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px;font:16px system-ui;outline:0}
+textarea:focus,input:focus{border-color:var(--orange)}
+.send{margin-top:8px;background:var(--orange);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700;width:100%}
+.thanks{color:var(--ok);font-weight:600;margin-top:8px}
+.lab{display:block;text-align:center;margin:18px 0 6px;color:var(--orange);font-weight:600}
+</style>
+</head>
+<body>
+<header><b>Research, Content &amp; Presentations</b><span class="pill" id="conn">connecting…</span></header>
+<main>
+  <div class="slidebox" id="slide"></div>
+  <div class="cap"><span id="pos">Slide –</span><span>Follow along · you'll see polls here</span></div>
+  <div id="poll"><div class="empty">No question right now. Keep this page open.</div></div>
+  <a class="lab" href="https://srmd-research-lab.pages.dev" target="_blank" rel="noopener">Open the Research Lab ↗</a>
+</main>
+<script src="deck.js"></script>
+<script src="live.js"></script>
+<script>
+(async()=>{
+const deck=await Live.deck, box=document.getElementById('slide'), pollBox=document.getElementById('poll');
+let cur=-1, my={}, sentWords={};
+try{my=JSON.parse(localStorage.getItem('d3votes')||'{}')}catch{}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(i){if(i===cur)return;cur=i;Deck.render(deck.slides[i],deck.W,deck.H,box);document.getElementById('pos').textContent=`Slide ${i+1} of ${deck.slides.length}`}
+addEventListener('resize',()=>Deck.fit(box));
+function drawPoll(p){
+  if(!p){pollBox.innerHTML='<div class="empty">No question right now. Keep this page open.</div>';return}
+  const r=p.result||{},n=r.count||0;
+  if(p.type==='text'){
+    const mine=sentWords[p.id]||0;
+    pollBox.innerHTML=`<div class="poll"><div class="q">${esc(p.q)}</div>${p.open?`<input type="text" id="w" maxlength="80" placeholder="${esc(p.placeholder||'Type a short answer')}"><button class="send" id="ws">Send</button>${mine?`<div class="thanks">Sent ${mine} ✓ · you can send up to 3</div>`:''}`:'<div class="meta">Answers open soon.</div>'}
+      ${p.reveal&&r.items&&r.items.length?`<div class="words">${r.items.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<div class="meta">${n} answer${n===1?'':'s'}</div></div>`;
+    const b=document.getElementById('ws'),inp=document.getElementById('w');
+    if(b){const go=()=>{const v=inp.value.trim();if(!v||(sentWords[p.id]||0)>=3)return;Live.send({type:'word',poll:p.id,text:v});sentWords[p.id]=(sentWords[p.id]||0)+1;inp.value='';drawPoll(p)};b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}
+    return}
+  const showRes=p.reveal, pick=my[p.id];
+  pollBox.innerHTML=`<div class="poll"><div class="q">${esc(p.q)}</div>${p.options.map((o,i)=>{const c=(r.counts||[])[i]||0,pc=n?Math.round(100*c/n):0;
+      const cls=['opt',pick===i?'mine':'',showRes&&p.type==='quiz'&&p.answer===i?'right':''].join(' ');
+      return `<button class="${cls}" data-i="${i}" ${p.open?'':'disabled'}>${showRes?`<i class="bar" style="width:${pc}%"></i>`:''}<span>${esc(o)}</span>${showRes?`<b class="pct">${pc}%</b>`:''}</button>`}).join('')}
+    <div class="meta">${p.open?(pick!=null?'Your answer is in. You can change it until voting closes.':'Tap an answer.'):'Voting is closed.'} · ${n} vote${n===1?'':'s'}</div>
+    ${showRes&&p.type==='quiz'&&p.explain?`<div class="meta" style="color:var(--ink);font-size:15px">${esc(p.explain)}</div>`:''}</div>`;
+  pollBox.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;my[p.id]=i;try{localStorage.setItem('d3votes',JSON.stringify(my))}catch{}Live.send({type:'vote',poll:p.id,option:i});drawPoll({...p})});
+}
+Live.on(m=>{
+  if(m.type==='conn'){const c=document.getElementById('conn');c.textContent=m.ok?'live':'reconnecting…';c.className='pill'+(m.ok?' live':'');return}
+  if(m.type==='state'){show(m.slide);drawPoll(m.poll)}
+});
+Live.start({role:'participant'});
+})();
+</script>
+</body>
+</html>

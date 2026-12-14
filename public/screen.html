@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 3 · Screen</title>
+<link rel="stylesheet" href="app.css"><link rel="icon" href="data:,">
+<style>
+body{background:#000;overflow:hidden}
+.slidebox{position:fixed;inset:0}
+.overlay{position:fixed;right:2.2vw;bottom:2.2vw;width:min(34vw,520px);display:none;z-index:3}
+.overlay.show{display:block}
+.overlay .poll{box-shadow:0 10px 40px rgb(0 0 0/.4)}
+.join{position:fixed;left:2.2vw;bottom:2.2vw;background:rgb(255 255 255/.92);color:var(--ink);border-radius:10px;padding:8px 14px;font:600 15px system-ui;z-index:3;display:none}
+.join.show{display:block}
+.fs{position:fixed;top:10px;right:10px;z-index:4;background:rgb(255 255 255/.15);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:12px;opacity:.4}
+.fs:hover{opacity:1}
+</style>
+</head>
+<body>
+<div class="slidebox" id="slide"></div>
+<div class="overlay" id="ov"></div>
+<div class="join" id="join"></div>
+<button class="fs" id="fs">Full screen</button>
+<script src="deck.js"></script>
+<script src="live.js"></script>
+<script>
+(async()=>{
+const deck=await Live.deck, $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur=-1;
+$('#join').textContent='Join live: '+location.host;
+addEventListener('resize',()=>Deck.fit($('#slide')));
+$('#fs').onclick=()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+function ov(p){const o=$('#ov');if(!p||!(p.open||p.reveal)){o.classList.remove('show');$('#join').classList.toggle('show',!!p);return}
+  $('#join').classList.add('show');const r=p.result||{},n=r.count||0;
+  const body=p.type==='text'?`<div class="words">${(r.items||[]).slice(-24).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`
+    :p.options.map((x,i)=>{const c=(r.counts||[])[i]||0,pc=n?Math.round(100*c/n):0,rev=p.reveal;return `<div class="opt ${rev&&p.type==='quiz'&&p.answer===i?'right':''}" style="cursor:default">${rev?`<i class="bar" style="width:${pc}%"></i>`:''}<span>${esc(x)}</span>${rev?`<b class="pct">${pc}%</b>`:''}</div>`}).join('');
+  o.innerHTML=`<div class="poll"><div class="meta" style="margin:0 0 4px">${p.open?'Answer on your phone or laptop':'Results'} · ${n} ${p.type==='text'?'answers':'votes'}</div>${p.type==='text'&&!p.reveal?'':body}</div>`;o.classList.add('show')}
+Live.on(m=>{if(m.type==='state'){if(m.slide!==cur){cur=m.slide;Deck.render(deck.slides[cur],deck.W,deck.H,$('#slide'))}ov(m.poll)}});
+Live.start({role:'screen'});
+})();
+</script>
+</body>
+</html>

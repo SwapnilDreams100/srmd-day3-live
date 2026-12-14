@@ -1,0 +1,17 @@
+{
+  "name": "srmd-day3-live",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Session 3 live deck: presenter controls slides, participants follow along and answer polls in real time.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/smoke.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
