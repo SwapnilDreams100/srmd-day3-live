@@ -38,7 +38,18 @@ Votes live in memory: restarting the server clears them, which is fine for one l
 
 ## Take-home: Meeting Follow-up Tracker
 
-A self-contained take-home in [`public/followup-tracker/`](public/followup-tracker/) (see its README). Once deployed it is served at `/followup-tracker/index.html` (the tracker) and `/followup-tracker/lab.html` (the participant guide). It is separate from the live deck.
+Lab 6's take-home lives in [`public/followup-tracker/`](public/followup-tracker/). It is plain HTML with no build step and no external scripts (only Google Fonts), and it is independent of the live deck: no WebSocket, no shared state.
+
+| File | Served at | Purpose |
+|---|---|---|
+| `index.html` | `/followup-tracker/index.html` | The tracker. Shows overdue, due-today and upcoming follow-ups, and writes a natural reminder message to copy in one click. Data stays in the browser (localStorage). |
+| `lab.html` | `/followup-tracker/lab.html` | The participant guide (demo, AI extraction, load and remind, take-home prompt). |
+| `sample-meeting-notes.txt` | `/followup-tracker/sample-meeting-notes.txt` | Mock AI meeting notes for the exercise. All names are fictional. |
+
+Use the full `index.html` path: the server does not resolve bare folder URLs.
+
+- The tracker stores no phone numbers and opens no messaging app. Reminders are copied and sent by the person.
+- Sample data dates are relative to today, so the demo always has overdue, due-today and upcoming items. Settings > "Reset to sample data" restores it.
 
 ## Updating the slides
 
