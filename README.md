@@ -30,7 +30,7 @@ Polls are attached to slides in [`polls.json`](polls.json):
 | 15 | Run Deep Research 10 times: how many sources overlap? | quiz (answer: under 2%) |
 | 18 | While it runs: what would you add to the drone plan? | text |
 | 29 | How do you learn best? | choice |
-| 35 | One question you'll research this week | text |
+| 36 | One question you'll research this week | text |
 
 On a poll slide the presenter clicks **Open voting**, then **Reveal results** when ready. Results appear **on the slide itself**: each option tile gets a vote bar along its bottom edge and a percentage badge in a clear corner, the quiz answer turns green, and a live vote counter sits top-right. Text polls show the answers beside the slide. Participants can change their answer until voting closes. Text polls take up to 3 short answers per person.
 
