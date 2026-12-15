@@ -47,6 +47,7 @@ To refresh after editing the PowerPoint, run `python3 tools/export_deck.py path/
 npm install
 PRESENTER_KEY=choose-a-key npm start   # http://localhost:3000
 npm test                               # smoke test: auth, slide sync, voting
+PK=<presenter key> node test/polls_live.js   # tests every poll on the live site, then resets them
 ```
 
 ## Deploy on Render
