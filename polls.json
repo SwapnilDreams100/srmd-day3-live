@@ -37,7 +37,7 @@
       "D · Under 2%"
     ],
     "answer": 3,
-    "explain": "Under 2% of cited sources overlapped across 10 identical runs. Run it more than once, and merge."
+    "explain": "Under 2% of cited sources overlapped across 10 identical runs. Deep Research is non-deterministic: run it again."
   },
   {
     "id": "add-to-plan",
