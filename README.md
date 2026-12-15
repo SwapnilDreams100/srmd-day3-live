@@ -32,7 +32,7 @@ Polls are attached to slides in [`polls.json`](polls.json):
 | 29 | How do you learn best? | choice |
 | 35 | One question you'll research this week | text |
 
-On a poll slide the presenter clicks **Open voting**, then **Reveal results** when ready. Participants can change their answer until voting closes. Text polls take up to 3 short answers per person.
+On a poll slide the presenter clicks **Open voting**, then **Reveal results** when ready. Results appear **on the slide itself**: each option tile gets a vote bar along its bottom edge and a percentage badge in a clear corner, the quiz answer turns green, and a live vote counter sits top-right. Text polls show the answers beside the slide. Participants can change their answer until voting closes. Text polls take up to 3 short answers per person.
 
 Votes live in memory: restarting the server clears them, which is fine for one live session.
 

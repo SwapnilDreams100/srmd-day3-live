@@ -62,11 +62,77 @@
     fit(host);
     return stage;
   }
+  // ---- live poll results drawn onto the slide's own option tiles ----
+  const norm = o => String(o).replace(/^[^\p{L}\p{N}]+/u, '').replace(/^[A-D] · /, '').trim();
+  function tileFor(slide, label) {
+    // the text box whose first line is the option label, and the filled card it sits on
+    const want = norm(label);
+    const txt = slide.els.find(e => e.p && e.p.map(p => p.r.map(r => r.s).join('')).join('\n').split('\n')[0].trim() === want);
+    if (!txt) return null;
+    const cx = txt.x + txt.w / 2, cy = txt.y + txt.h / 2;
+    const cards = slide.els.filter(e => e.t === 'box' && !e.p && (e.fill || e.stroke) && e.w > 1 && e.h > 1 &&
+      cx >= e.x && cx <= e.x + e.w && cy >= e.y && cy <= e.y + e.h);
+    cards.sort((a, b) => a.w * a.h - b.w * b.h);
+    return cards[0] || null;
+  }
+  function overlay(stage, slide, poll) {
+    stage.querySelectorAll('.pv-ov').forEach(n => n.remove());
+    if (!poll || poll.type === 'text' || !(poll.open || poll.reveal)) return;
+    const r = poll.result || {}, n = r.count || 0, counts = r.counts || [];
+    const max = Math.max(1, ...counts);
+    poll.options.forEach((label, i) => {
+      const t = tileFor(slide, label); if (!t) return;
+      const c = counts[i] || 0, pct = n ? Math.round(100 * c / n) : 0;
+      const right = poll.reveal && poll.type === 'quiz' && poll.answer === i;
+      const box = document.createElement('div');
+      box.className = 'pv-ov' + (right ? ' right' : '') + (poll.reveal ? ' rev' : '');
+      Object.assign(box.style, { left: t.x + 'in', top: t.y + 'in', width: t.w + 'in', height: t.h + 'in' });
+      const barH = poll.reveal ? Math.max(0.03, 0.09 * (c / max)) : 0;   // a strip along the bottom edge, so tile text stays readable
+      box.innerHTML = `<i class="pv-bar" style="height:${barH * t.h}in"></i>` +
+        (poll.reveal ? `<b class="pv-n">${pct}%<small>${c} ${c === 1 ? 'vote' : 'votes'}</small></b>` : '');
+      stage.appendChild(box);
+      if (poll.reveal) placeBadge(stage, box);
+    });
+    const tag = document.createElement('div');
+    tag.className = 'pv-ov pv-tag';
+    tag.textContent = poll.open ? `● Live · ${n} ${n === 1 ? 'vote' : 'votes'}` : `Results · ${n} ${n === 1 ? 'vote' : 'votes'}`;
+    stage.appendChild(tag);
+  }
+  // Put the result badge in whichever corner of the tile has no visible text under it.
+  function placeBadge(stage, box) {
+    const badge = box.querySelector('.pv-n'); if (!badge) return;
+    const scale = stage.getBoundingClientRect().width / stage.offsetWidth || 1;
+    const tile = box.getBoundingClientRect();
+    const words = [];
+    stage.querySelectorAll('.tx').forEach(t => {
+      const r = document.createRange(); r.selectNodeContents(t);
+      for (const q of r.getClientRects()) if (q.width > 1 && q.right > tile.left && q.left < tile.right && q.bottom > tile.top && q.top < tile.bottom) words.push(q);
+    });
+    const bw = badge.offsetWidth * scale, bh = badge.offsetHeight * scale, pad = 6 * scale;
+    const spots = [['right', 'top'], ['right', 'bottom'], ['left', 'bottom'], ['left', 'top']];
+    let best = spots[0], bestHit = Infinity;
+    for (const [h, v] of spots) {
+      const L = h === 'right' ? tile.right - pad - bw : tile.left + pad, T = v === 'top' ? tile.top + pad : tile.bottom - pad - bh - 10 * scale;
+      let hit = 0;
+      for (const q of words) { const ix = Math.min(L + bw, q.right) - Math.max(L, q.left), iy = Math.min(T + bh, q.bottom) - Math.max(T, q.top); if (ix > 0 && iy > 0) hit += ix * iy; }
+      if (hit < bestHit) { bestHit = hit; best = [h, v]; if (hit === 0) break; }
+    }
+    Object.assign(badge.style, { top: 'auto', bottom: 'auto', left: 'auto', right: 'auto' });
+    badge.style[best[0]] = '.1in';
+    badge.style[best[1]] = best[1] === 'bottom' ? '.16in' : '.1in';
+    if (bestHit) {   // no clear corner (small tiles): sit just below the tile instead
+      Object.assign(badge.style, { top: 'auto', bottom: 'auto', left: '50%', right: 'auto' });
+      badge.classList.add('below');
+      box.style.overflow = 'visible';
+      badge.style.top = (box.offsetHeight + 4) + 'px';
+    }
+    badge.dataset.spot = bestHit ? 'below' : best.join('-');
+  }
   function fit(host) {
     const stage = host.querySelector('.stage'); if (!stage) return;
     const ppi = 96, w = stage.offsetWidth || 1, h = stage.offsetHeight || 1;
     const s = Math.min(host.clientWidth / w, host.clientHeight / h);
     stage.style.transform = `translate(-50%,-50%) scale(${s})`;
   }
-  window.Deck = { render, fit };
+  window.Deck = { render, fit, overlay };
 })();

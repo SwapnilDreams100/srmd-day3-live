@@ -28,16 +28,16 @@ body{background:#000;overflow:hidden}
 (async()=>{
 const deck=await Live.deck, $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let cur=-1;
+let cur=-1, stage=null;
 $('#join').textContent='Join live: '+location.host;
 addEventListener('resize',()=>Deck.fit($('#slide')));
 $('#fs').onclick=()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
-function ov(p){const o=$('#ov');if(!p||!(p.open||p.reveal)){o.classList.remove('show');$('#join').classList.toggle('show',!!p);return}
+function ov(p){const o=$('#ov');if(p&&p._choiceOnSlide){o.classList.remove('show');$('#join').classList.toggle('show',!!p.open);return}if(!p||!(p.open||p.reveal)){o.classList.remove('show');$('#join').classList.toggle('show',!!p);return}
   $('#join').classList.add('show');const r=p.result||{},n=r.count||0;
   const body=p.type==='text'?`<div class="words">${(r.items||[]).slice(-24).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`
     :p.options.map((x,i)=>{const c=(r.counts||[])[i]||0,pc=n?Math.round(100*c/n):0,rev=p.reveal;return `<div class="opt ${rev&&p.type==='quiz'&&p.answer===i?'right':''}" style="cursor:default">${rev?`<i class="bar" style="width:${pc}%"></i>`:''}<span>${esc(x)}</span>${rev?`<b class="pct">${pc}%</b>`:''}</div>`}).join('');
   o.innerHTML=`<div class="poll"><div class="meta" style="margin:0 0 4px">${p.open?'Answer on your phone or laptop':'Results'} · ${n} ${p.type==='text'?'answers':'votes'}</div>${p.type==='text'&&!p.reveal?'':body}</div>`;o.classList.add('show')}
-Live.on(m=>{if(m.type==='state'){if(m.slide!==cur){cur=m.slide;Deck.render(deck.slides[cur],deck.W,deck.H,$('#slide'))}ov(m.poll)}});
+Live.on(m=>{if(m.type==='state'){if(m.slide!==cur){cur=m.slide;stage=Deck.render(deck.slides[cur],deck.W,deck.H,$('#slide'))}Deck.overlay(stage,deck.slides[cur],m.poll);ov(m.poll&&m.poll.type==='text'?m.poll:(m.poll?{...m.poll,_choiceOnSlide:1}:null))}});
 Live.start({role:'screen'});
 })();
 </script>

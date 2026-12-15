@@ -33,10 +33,10 @@ textarea:focus,input:focus{border-color:var(--orange)}
 <script>
 (async()=>{
 const deck=await Live.deck, box=document.getElementById('slide'), pollBox=document.getElementById('poll');
-let cur=-1, my={}, sentWords={};
+let cur=-1, my={}, sentWords={}, stage=null;
 try{my=JSON.parse(localStorage.getItem('d3votes')||'{}')}catch{}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function show(i){if(i===cur)return;cur=i;Deck.render(deck.slides[i],deck.W,deck.H,box);document.getElementById('pos').textContent=`Slide ${i+1} of ${deck.slides.length}`}
+function show(i){if(i===cur)return;cur=i;stage=Deck.render(deck.slides[i],deck.W,deck.H,box);document.getElementById('pos').textContent=`Slide ${i+1} of ${deck.slides.length}`}
 addEventListener('resize',()=>Deck.fit(box));
 function drawPoll(p){
   if(!p){pollBox.innerHTML='<div class="empty">No question right now. Keep this page open.</div>';return}
@@ -58,7 +58,7 @@ function drawPoll(p){
 }
 Live.on(m=>{
   if(m.type==='conn'){const c=document.getElementById('conn');c.textContent=m.ok?'live':'reconnecting…';c.className='pill'+(m.ok?' live':'');return}
-  if(m.type==='state'){show(m.slide);drawPoll(m.poll)}
+  if(m.type==='state'){show(m.slide);Deck.overlay(stage,deck.slides[m.slide],m.poll);drawPoll(m.poll)}
 });
 Live.start({role:'participant'});
 })();

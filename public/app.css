@@ -30,3 +30,16 @@ svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .words span{background:#F9E8C9;border-radius:99px;padding:5px 12px;font-size:15px}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;background:#eee;color:#333}
 .pill.live{background:#DCEBDD;color:#2b5e3d}.pill.live:before{content:"";width:7px;height:7px;border-radius:50%;background:#2b8a4f}
+/* live poll results drawn on the slide's own tiles */
+.pv-ov{position:absolute;pointer-events:none;border-radius:.08in;overflow:hidden}
+.pv-ov:not(.rev){box-shadow:inset 0 0 0 .04in rgb(194 82 5/.55)}
+.pv-ov .pv-bar{position:absolute;left:0;right:0;bottom:0;background:#C25205;transition:height .4s ease}
+.pv-ov.right{box-shadow:inset 0 0 0 .06in #4E8A62}
+.pv-ov.right .pv-bar{background:#4E8A62}
+.pv-ov .pv-n{position:absolute;right:.1in;top:.1in;background:#2D3142;color:#fff;border-radius:.12in;padding:.04in .12in;font:700 20pt Georgia,serif;line-height:1.05;text-align:right;box-shadow:0 2px 8px rgb(0 0 0/.25)}
+.pv-ov.right .pv-n{background:#4E8A62}
+.pv-ov .pv-n small{display:block;font:600 9pt Arial,sans-serif;opacity:.85}
+.pv-ov .pv-n.below{transform:translateX(-50%);font-size:14pt;padding:.02in .1in;white-space:nowrap}
+.pv-ov .pv-n.below small{display:inline;margin-left:.06in}
+.pv-tag{right:.35in;top:.35in;height:auto;width:auto;background:#2D3142;color:#fff;font:700 12pt Arial,sans-serif;padding:.06in .16in;border-radius:99px;z-index:5}
+@media (prefers-reduced-motion:reduce){.pv-ov .pv-bar{transition:none}}

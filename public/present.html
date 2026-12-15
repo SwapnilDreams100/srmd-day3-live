@@ -55,8 +55,8 @@ body{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:a
 (async()=>{
 const deck=await Live.deck, $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let st=null, cur=-1, t0=Date.now();
-function draw(i){if(i!==cur){cur=i;Deck.render(deck.slides[i],deck.W,deck.H,$('#slide'));if(deck.slides[i+1])Deck.render(deck.slides[i+1],deck.W,deck.H,$('#nextslide'));else $('#nextslide').innerHTML='<div style="color:#9aa3bd;padding:12px">End of deck</div>';$('#notes').textContent=deck.slides[i].notes||'—'}
+let st=null, cur=-1, t0=Date.now(), stage=null;
+function draw(i){if(i!==cur){cur=i;stage=Deck.render(deck.slides[i],deck.W,deck.H,$('#slide'));if(deck.slides[i+1])Deck.render(deck.slides[i+1],deck.W,deck.H,$('#nextslide'));else $('#nextslide').innerHTML='<div style="color:#9aa3bd;padding:12px">End of deck</div>';$('#notes').textContent=deck.slides[i].notes||'—'}
   $('#pos').textContent=`${i+1} / ${deck.slides.length}`;$('#prev').disabled=i===0;$('#nextb').disabled=i===deck.slides.length-1}
 addEventListener('resize',()=>{Deck.fit($('#slide'));Deck.fit($('#nextslide'))});
 const go=i=>Live.send({type:'goto',slide:Math.max(0,Math.min(deck.slides.length-1,i))});
@@ -77,7 +77,7 @@ setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#timer').textConten
 Live.on(m=>{
   if(m.type==='conn'){$('#conn').textContent=m.ok?'live':'reconnecting…';$('#conn').className='pill'+(m.ok?' live':'');return}
   if(m.type==='auth'){if(!m.ok){$('#lock').hidden=false;$('#lerr').textContent='Wrong key.';try{sessionStorage.removeItem('d3key')}catch{}}else $('#lock').hidden=true;return}
-  if(m.type==='state'){st=m;draw(m.slide);pollCtl(m.poll);$('#ppl').textContent=`${Math.max(0,m.people)} connected`}
+  if(m.type==='state'){st=m;draw(m.slide);Deck.overlay(stage,deck.slides[m.slide],m.poll);pollCtl(m.poll);$('#ppl').textContent=`${Math.max(0,m.people)} connected`}
 });
 let key='';try{key=sessionStorage.getItem('d3key')||new URLSearchParams(location.search).get('key')||''}catch{}
 $('#lf').onsubmit=e=>{e.preventDefault();const k=$('#key').value;try{sessionStorage.setItem('d3key',k)}catch{}location.search='';location.reload()};
