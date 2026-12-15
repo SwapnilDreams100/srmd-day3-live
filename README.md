@@ -38,7 +38,7 @@ Votes live in memory: restarting the server clears them, which is fine for one l
 
 ## Take-home: Meeting Follow-up Tracker
 
-Lab 6's take-home lives in [`public/followup-tracker/`](public/followup-tracker/). It is plain HTML with no build step and no external scripts (only Google Fonts), and it is independent of the live deck: no WebSocket, no shared state.
+Lab 4's take-home (the meeting follow-up tracker) lives in [`public/followup-tracker/`](public/followup-tracker/). It is plain HTML with no build step and no external scripts (only Google Fonts), and it is independent of the live deck: no WebSocket, no shared state.
 
 | File | Served at | Purpose |
 |---|---|---|
