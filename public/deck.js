@@ -49,7 +49,10 @@
       } else if (e.t === 'table') {
         const d = document.createElement('div'); d.className = 'el tbl';
         Object.assign(d.style, { left: e.x + 'in', top: e.y + 'in', width: e.w + 'in', height: e.h + 'in' });
-        d.innerHTML = '<table>' + e.rows.map((r, i) => '<tr>' + r.map(c => (i ? '<td>' : '<th>') + esc(c) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table>';
+        const cellHtml = (c, i) => { const o = typeof c === 'string' ? { s: c } : c; const tag = i ? 'td' : 'th';
+          const st = [o.bg ? `background:${o.bg}` : '', o.c ? `color:${o.c}` : '', o.sz ? `font-size:${o.sz}pt` : '', o.b ? 'font-weight:700' : ''].filter(Boolean).join(';');
+          return `<${tag} style="${st}">${esc(o.s)}</${tag}>`; };
+        d.innerHTML = '<table>' + e.rows.map((r, i) => '<tr>' + r.map(c => cellHtml(c, i)).join('') + '</tr>').join('') + '</table>';
         stage.appendChild(d);
       } else {
         stage.appendChild(boxEl(e));

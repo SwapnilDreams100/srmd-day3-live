@@ -4,23 +4,40 @@
     "slide": 8,
     "type": "choice",
     "q": "Have you used Deep Research before?",
-    "options": ["🙅 Never", "👀 Once or twice", "🔁 Regularly", "🤔 Not sure what it is"]
+    "options": [
+      "🙅 Never",
+      "👀 Once or twice",
+      "🔁 Regularly",
+      "🤔 Not sure what it is"
+    ]
   },
   {
     "id": "verticals",
     "slide": 10,
     "type": "choice",
     "q": "Which would help your seva team most?",
-    "options": ["📈 Market research", "📚 Knowledge base", "🎓 Learning guide", "💬 Customer insight", "⚖️ Decisions", "🖼️ Reports & apps"]
+    "options": [
+      "📈 Market research",
+      "📚 Knowledge base",
+      "🎓 Learning guide",
+      "💬 Customer insight",
+      "⚖️ Decisions",
+      "🖼️ Reports & apps"
+    ]
   },
   {
     "id": "overlap",
     "slide": 15,
     "type": "quiz",
     "q": "Run the same Deep Research 10 times. How many of the cited sources are the same across runs?",
-    "options": ["A · About 80%", "B · About 50%", "C · About 20%", "D · Under 2%"],
+    "options": [
+      "A · About 80%",
+      "B · About 50%",
+      "C · About 20%",
+      "D · Under 2%"
+    ],
     "answer": 3,
-    "explain": "Under 2% of cited sources overlapped across 10 identical runs. Run it twice, and merge."
+    "explain": "Under 2% of cited sources overlapped across 10 identical runs. Run it more than once, and merge."
   },
   {
     "id": "add-to-plan",
@@ -34,11 +51,18 @@
     "slide": 29,
     "type": "choice",
     "q": "How do you learn best?",
-    "options": ["🌐 Web page", "🗺️ Diagram", "🧊 3D model", "🃏 Flashcards", "❓ Quiz", "✅ Checklist"]
+    "options": [
+      "🌐 Web page",
+      "🗺️ Diagram",
+      "🧊 3D model",
+      "🃏 Flashcards",
+      "❓ Quiz",
+      "✅ Checklist"
+    ]
   },
   {
     "id": "commit",
-    "slide": 36,
+    "slide": 35,
     "type": "text",
     "q": "One question you'll research this week",
     "placeholder": "e.g. best sound system for outdoor satsangs"

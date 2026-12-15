@@ -30,7 +30,7 @@ Polls are attached to slides in [`polls.json`](polls.json):
 | 15 | Run Deep Research 10 times: how many sources overlap? | quiz (answer: under 2%) |
 | 18 | While it runs: what would you add to the drone plan? | text |
 | 29 | How do you learn best? | choice |
-| 36 | One question you'll research this week | text |
+| 35 | One question you'll research this week | text |
 
 On a poll slide the presenter clicks **Open voting**, then **Reveal results** when ready. Participants can change their answer until voting closes. Text polls take up to 3 short answers per person.
 

@@ -48,7 +48,16 @@ def export(path):
                     pass
                 els.append(e); continue
             if getattr(sh, 'has_table', False) and sh.has_table:
-                e.update(t='table', rows=[[c.text for c in r.cells] for r in sh.table.rows]); els.append(e); continue
+                def cell(c):
+                    fill = None
+                    try:
+                        if c.fill.type == 1: fill = '#' + str(c.fill.fore_color.rgb)
+                    except Exception: pass
+                    runs = [r for pp in c.text_frame.paragraphs for r in pp.runs]
+                    col = color(runs[0].font.color) if runs else None
+                    sz = runs[0].font.size.pt if runs and runs[0].font.size else None
+                    return {'s': c.text, 'bg': fill, 'c': col, 'sz': sz, 'b': bool(runs and runs[0].font.bold)}
+                e.update(t='table', rows=[[cell(c) for c in r.cells] for r in sh.table.rows]); els.append(e); continue
             e['t'] = 'box'
             try:
                 ast = sh.auto_shape_type if sh.shape_type == 1 else None
