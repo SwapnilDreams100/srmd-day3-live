@@ -9,6 +9,12 @@ const conn = (hello) => new Promise(res => { const ws = new WebSocket(`ws://loca
 (async () => {
   await sleep(800);
   const fail = (m) => { console.error('FAIL:', m); srv.kill(); process.exit(1); };
+  // the slides need the key: participants only ever get polls
+  const get = async (u) => (await fetch(`http://localhost:${PORT}${u}`)).status;
+  for (const [u, want] of [['/', 200], ['/present', 403], ['/present?key=nope', 403], ['/present?key=test-key', 200], ['/screen', 404],
+    ['/deck.json', 403], ['/deck.json?key=test-key', 200], ['/present.html', 404], ['/%64eck.json', 404], ['/media/../deck.json', 403]]) {
+    const got = await get(u); if (got !== want) fail(`${u} -> ${got}, expected ${want}`);
+  }
   const bad = await conn({ type: 'hello', id: 'x', role: 'presenter', key: 'nope' });
   await sleep(200); if (bad.last('auth')?.ok !== false) fail('wrong key accepted');
   const P = await conn({ type: 'hello', id: 'pres', role: 'presenter', key: 'test-key' });
@@ -31,6 +37,6 @@ const conn = (hello) => new Promise(res => { const ws = new WebSocket(`ws://loca
   P.ws.send(JSON.stringify({ type: 'open', poll: 'add-to-plan', on: true })); await sleep(200);
   A.ws.send(JSON.stringify({ type: 'word', poll: 'add-to-plan', text: 'noise near the stage' })); await sleep(400);
   const t = P.last('state').poll.result; if (t.count !== 1 || t.items[0] !== 'noise near the stage') fail('text poll: ' + JSON.stringify(t));
-  console.log('PASS: auth, slide sync, participant cannot drive, closed/open voting, vote change, text answers');
+  console.log('PASS: key-gated deck/present, auth, slide sync, participant cannot drive, closed/open voting, vote change, text answers');
   srv.kill(); process.exit(0);
 })();

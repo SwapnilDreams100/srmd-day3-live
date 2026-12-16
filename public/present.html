@@ -35,9 +35,6 @@ body{background:#000;overflow:hidden;color:#eee}
 .b{background:#2f3550;color:#fff;border:1px solid #444b6b;border-radius:10px;padding:7px 12px;font-weight:600;cursor:pointer}
 .b.warn{border-color:#e5484d;color:#ff8589;background:transparent}
 .b:disabled{opacity:.4;cursor:default}
-.lock{position:fixed;inset:0;background:#151826;display:grid;place-items:center;z-index:9}.lock[hidden]{display:none}
-.lock form{background:#232738;padding:24px;border-radius:14px;display:grid;gap:10px;width:min(360px,90vw)}
-.lock input{padding:10px;border-radius:8px;border:1px solid #444b6b;background:#151826;color:#fff;font-size:16px}
 </style>
 </head>
 <body>
@@ -63,14 +60,13 @@ body{background:#000;overflow:hidden;color:#eee}
   <div><kbd>G</kbd> go to slide &nbsp; <kbd>?</kbd> this help &nbsp; <kbd>Esc</kbd> close</div>
   <div class="row"><label>Go to slide <input id="go" type="number" min="1"></label><button class="b" id="tReset">Reset timer</button></div>
   <div class="row"><button class="b warn" id="pReset" disabled>Reset this slide's poll</button></div>
-  <div class="row"><a href="/screen" target="_blank">Projector view ↗</a><a href="/" target="_blank">Participant view ↗</a></div>
+  <div class="row"><a href="/" target="_blank">Participant view ↗</a></div>
 </div></div>
-<div class="lock" id="lock" hidden><form id="lf"><b style="font:600 18px Georgia,serif">Presenter key</b><input id="key" type="password" autocomplete="current-password" placeholder="Enter the presenter key"><button class="b">Unlock</button><div id="lerr" style="color:#f99;font-size:13px"></div></form></div>
 <script src="deck.js"></script>
 <script src="live.js"></script>
 <script>
 (async()=>{
-const deck=await Live.deck, $=s=>document.querySelector(s);
+const deck=await Live.loadDeck(), $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let st=null, cur=-1, stage=null, t0=Date.now();
 $('#join').textContent='Join live: '+location.host;
@@ -80,7 +76,7 @@ function draw(i){if(i===cur)return;cur=i;stage=Deck.render(deck.slides[i],deck.W
   $('#notetxt').textContent=deck.slides[i].notes||'(no notes for this slide)';$('#pos').textContent=`${i+1} / ${deck.slides.length}`;
   if(notesOpen())drawNext()}
 addEventListener('resize',()=>{Deck.fit($('#slide'));if(notesOpen())Deck.fit($('#nextslide'))});
-// same poll overlay as the projector view, so sharing this window shows the audience exactly what /screen shows
+// poll results drawn on the slide, so sharing this window shows the audience the live results
 function ov(p){const o=$('#ov');if(p&&p._choiceOnSlide){o.classList.remove('show');$('#join').classList.toggle('show',!!p.open);return}if(!p||!(p.open||p.reveal)){o.classList.remove('show');$('#join').classList.toggle('show',!!p);return}
   $('#join').classList.add('show');const r=p.result||{},n=r.count||0;
   const body=p.type==='text'?`<div class="words">${(r.items||[]).slice(-24).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`
@@ -106,12 +102,10 @@ setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#timer').textConten
 setTimeout(()=>{const h=$('#hint');if(h)h.style.opacity=0},4000);setTimeout(()=>{const h=$('#hint');if(h)h.remove()},4800);
 Live.on(m=>{
   if(m.type==='conn'){$('#conn').textContent=m.ok?'live':'reconnecting…';$('#conn').className='pill'+(m.ok?' live':'');return}
-  if(m.type==='auth'){if(!m.ok){$('#lock').hidden=false;$('#lerr').textContent='Wrong key.';try{sessionStorage.removeItem('d3key')}catch{}}else $('#lock').hidden=true;return}
+  if(m.type==='auth'){if(!m.ok)location.reload();return}
   if(m.type==='state'){st=m;draw(m.slide);Deck.overlay(stage,deck.slides[m.slide],m.poll);ov(m.poll&&m.poll.type==='text'?m.poll:(m.poll?{...m.poll,_choiceOnSlide:1}:null));pollStatus(m.poll);$('#ppl').textContent=`${Math.max(0,m.people)} connected`}
 });
-let key='';try{key=sessionStorage.getItem('d3key')||new URLSearchParams(location.search).get('key')||''}catch{}
-$('#lf').onsubmit=e=>{e.preventDefault();const k=$('#key').value;try{sessionStorage.setItem('d3key',k)}catch{}location.search='';location.reload()};
-Live.start({role:'presenter',key});
+Live.start({role:'presenter',key:Live.key});
 })();
 </script>
 </body>

@@ -1,9 +1,11 @@
 // Session 3 live deck server.
-// - Serves the deck (public/) to three views: /present (presenter), /screen (projector), / (participants).
+// - Serves the deck (public/) to two views: /present (presenter, the window you share) and / (participants).
 // - One WebSocket channel keeps everyone on the presenter's slide and collects poll votes live.
-// - Presenter actions need PRESENTER_KEY (env). Without it, presenter mode is open (dev only).
+// - Presenter actions, /present and the deck itself need PRESENTER_KEY (env). Without it, everything is open (dev only).
+// - Participants (/) never get the slides: they only see the current poll.
 const http = require('http');
 const fs = require('fs');
+const crypto = require('crypto');
 const path = require('path');
 const { WebSocketServer } = require('ws');
 
@@ -45,18 +47,32 @@ function publicState() {
 // ---------- static files ----------
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8' };
-const ROUTES = { '/': 'join.html', '/present': 'present.html', '/screen': 'screen.html' };
+const ROUTES = { '/': 'join.html', '/present': 'present.html', '/deck.json': 'deck.json' };
+const KEYED = new Set(['/present', '/deck.json']);                        // need ?key=
+const HIDDEN = new Set(['present.html', 'deck.json']);                    // never served by their file name
+function hasKey(url) {
+  if (!KEY) return true;
+  const a = Buffer.from(url.searchParams.get('key') || ''), b = Buffer.from(KEY);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
+  if (KEYED.has(url.pathname) && !hasKey(url)) {
+    res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
+    return res.end(`Presenter key missing or wrong. Open ${url.pathname}?key=YOUR_KEY`);
+  }
   if (url.pathname === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
   if (url.pathname === '/api/state') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(publicState())); }
-  let rel = ROUTES[url.pathname] || url.pathname.replace(/^\/+/, '');
+  const routed = ROUTES[url.pathname];
+  let rel = routed;
+  if (!rel) { try { rel = decodeURIComponent(url.pathname).replace(/^\/+/, ''); } catch { res.writeHead(400); return res.end(); } }
   const file = path.normalize(path.join(PUB, rel));
-  if (!file.startsWith(PUB)) { res.writeHead(403); return res.end(); }
+  if (!file.startsWith(PUB + path.sep)) { res.writeHead(403); return res.end(); }
+  if (!routed && HIDDEN.has(path.basename(file))) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('Not found'); }
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('Not found'); }
     const ext = path.extname(file).toLowerCase();
-    const cache = /\/media\//.test(file) ? 'public, max-age=86400' : 'no-cache';
+    const cache = /\/media\//.test(file) ? 'public, max-age=86400' : KEYED.has(url.pathname) ? 'no-store' : 'no-cache';
     res.writeHead(200, { 'content-type': TYPES[ext] || 'application/octet-stream', 'cache-control': cache });
     res.end(buf);
   });
